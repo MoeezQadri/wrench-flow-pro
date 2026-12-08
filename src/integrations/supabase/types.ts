@@ -30,6 +30,7 @@ export type Database = {
           record_type: string
           status: Database["public"]["Enums"]["attendance_status_enum"] | null
         }
+        ComputedFields: never
         Insert: {
           approved_by?: string | null
           check_in?: string | null
@@ -92,6 +93,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           automations?: string[]
           created_at?: string
@@ -134,6 +136,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -169,6 +172,7 @@ export type Database = {
           name: string
           phone: string | null
         }
+        ComputedFields: never
         Insert: {
           company_name?: string | null
           company_size?: string | null
@@ -205,6 +209,7 @@ export type Database = {
           total_visits: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string | null
@@ -243,6 +248,7 @@ export type Database = {
           shop_name: string | null
           source: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -284,6 +290,7 @@ export type Database = {
           vendor_id: string | null
           vendor_name: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category: string
@@ -354,6 +361,7 @@ export type Database = {
           type: string
           unit_of_measure: string | null
         }
+        ComputedFields: never
         Insert: {
           cost?: number
           created_at?: string | null
@@ -433,6 +441,7 @@ export type Database = {
           updated_at: string | null
           vehicle_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string | null
@@ -499,6 +508,7 @@ export type Database = {
           updated_at: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           created_at?: string | null
@@ -558,6 +568,7 @@ export type Database = {
           trial_ends_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           country?: string | null
@@ -605,6 +616,7 @@ export type Database = {
           payment_method: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -652,6 +664,7 @@ export type Database = {
           vendor_id: string | null
           vendor_name: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           cost?: number
@@ -723,6 +736,7 @@ export type Database = {
           updated_at: string | null
           vendor_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string | null
@@ -798,6 +812,7 @@ export type Database = {
           notes: string | null
           organization_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string | null
@@ -840,6 +855,7 @@ export type Database = {
           role: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id: string
@@ -847,7 +863,7 @@ export type Database = {
           lastLogin?: string | null
           name?: string | null
           organization_id: string
-          orgid?: string | null
+          orgid?: never
           role?: string | null
           updated_at?: string | null
         }
@@ -858,7 +874,7 @@ export type Database = {
           lastLogin?: string | null
           name?: string | null
           organization_id?: string
-          orgid?: string | null
+          orgid?: never
           role?: string | null
           updated_at?: string | null
         }
@@ -887,6 +903,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -954,6 +971,7 @@ export type Database = {
           sort_order: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -994,6 +1012,7 @@ export type Database = {
           resource_type: string
           superadmin_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type: string
           created_at?: string
@@ -1030,6 +1049,7 @@ export type Database = {
           superadmin_id: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at: string
@@ -1063,6 +1083,7 @@ export type Database = {
           password_hash: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           _id?: string | null
           created_at?: string
@@ -1113,6 +1134,7 @@ export type Database = {
           updated_at: string | null
           vehicle_id: string | null
         }
+        ComputedFields: never
         Insert: {
           billing_type?: string
           completed_at?: string | null
@@ -1197,6 +1219,7 @@ export type Database = {
           vin: string | null
           year: string
         }
+        ComputedFields: never
         Insert: {
           color?: string | null
           created_at?: string | null
@@ -1252,6 +1275,7 @@ export type Database = {
           updated_at: string | null
           vendor_type: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           category?: string | null
@@ -1313,6 +1337,7 @@ export type Database = {
           trial_ends_at: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "profiles_id_fkey"
@@ -1335,6 +1360,7 @@ export type Database = {
           role: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "profiles_id_fkey"
@@ -1384,6 +1410,7 @@ export type Database = {
           updated_at: string | null
           user_role: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
@@ -1397,7 +1424,10 @@ export type Database = {
         Returns: undefined
       }
       clean_user_data: { Args: { user_id: string }; Returns: undefined }
-      cleanup_expired_superadmin_sessions: { Args: never; Returns: number }
+      cleanup_expired_superadmin_sessions: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       column_exists: {
         Args: { p_column_name: string; p_table_name: string }
         Returns: boolean
@@ -1415,10 +1445,16 @@ export type Database = {
         Args: { p_expires_at: string; p_superadmin_id: string; p_token: string }
         Returns: string
       }
-      current_user_org: { Args: never; Returns: string }
-      current_user_org_secure: { Args: never; Returns: string }
+      current_user_org: { Args: Record<PropertyKey, never>; Returns: string }
+      current_user_org_secure: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       delete_invoice_cascade: { Args: { p_invoice_id: string }; Returns: Json }
-      get_current_user_organization: { Args: never; Returns: string }
+      get_current_user_organization: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_inactive_users: {
         Args: { days_inactive?: number }
         Returns: {
@@ -1462,9 +1498,15 @@ export type Database = {
         Returns: boolean
       }
       invoice_delete_preview: { Args: { p_invoice_id: string }; Returns: Json }
-      is_current_user_superadmin: { Args: never; Returns: boolean }
-      is_organization_admin: { Args: never; Returns: boolean }
-      is_super_admin: { Args: never; Returns: boolean }
+      is_current_user_superadmin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      is_organization_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       log_superadmin_activity: {
         Args: {
           p_action_type: string
@@ -1484,7 +1526,7 @@ export type Database = {
         Returns: Json
       }
       superadmin_login_new: { Args: { userid: string }; Returns: Json }
-      user_is_superadmin: { Args: never; Returns: boolean }
+      user_is_superadmin: { Args: Record<PropertyKey, never>; Returns: boolean }
       verify_superadmin_token: { Args: { token: string }; Returns: boolean }
       verify_superadmin_token_new: {
         Args: { superadmin_token: string }
