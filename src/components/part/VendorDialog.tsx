@@ -16,7 +16,7 @@ import { useDataContext } from "@/context/data/DataContext";
 interface VendorDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onVendorAdded?: () => void;
+  onVendorAdded?: (vendor: Vendor) => void;
 }
 
 const VendorDialog = ({ open, onOpenChange, onVendorAdded }: VendorDialogProps) => {
@@ -40,12 +40,12 @@ const VendorDialog = ({ open, onOpenChange, onVendorAdded }: VendorDialogProps) 
         updated_at: new Date().toISOString(),
       };
 
-      await addVendor(newVendor);
+      const addedVendor = await addVendor(newVendor);
       toast.success("Vendor added successfully!");
-      onOpenChange(false);
-      if (onVendorAdded) {
-        onVendorAdded();
+      if (onVendorAdded && addedVendor) {
+        onVendorAdded(addedVendor as Vendor);
       }
+      onOpenChange(false);
     } catch (error) {
       console.error("Error adding vendor:", error);
       toast.error("Failed to add vendor. Please try again.");

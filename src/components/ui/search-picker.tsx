@@ -32,7 +32,7 @@ export const SearchPicker = React.forwardRef<HTMLButtonElement, Props>(
     const selected = options.find((o) => o.value === value);
 
     return (
-      <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) setSearch(""); }} modal>
+      <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) setSearch(""); }} modal={false}>
         <PopoverTrigger asChild>
           <Button ref={ref} id={id} type="button" variant="outline" role="combobox" aria-expanded={open} disabled={disabled}
             className={cn("w-full justify-between font-normal", !selected && "text-muted-foreground", className)}>

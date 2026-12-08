@@ -55,27 +55,19 @@ const Parts: React.FC = () => {
   const userCanEditOrDeleteParts =
     isSuperAdmin(currentUser) || currentUser?.role === 'owner' || currentUser?.role === 'admin';
 
-  const handleSavePart = async (part: Part) => {
-    try {
-      if (editingPart) {
-        await updatePart(editingPart.id, {
-          name: part.name,
-          price: part.price,
-          cost: part.cost,
-          quantity: part.quantity,
-          description: part.description,
-          vendor_id: part.vendor_id,
-          part_number: part.part_number,
-        } as Partial<Part>);
-      } else {
-        await addPart(part);
-      }
-      setShowPartDialog(false);
-      setEditingPart(null);
-    } catch (error) {
-      console.error('Error saving part:', error);
-      // Error is already handled in addPart/updatePart
+  const handleSavePart = async (part: Part): Promise<Part> => {
+    if (editingPart) {
+      return await updatePart(editingPart.id, {
+        name: part.name,
+        price: part.price,
+        cost: part.cost,
+        quantity: part.quantity,
+        description: part.description,
+        vendor_id: part.vendor_id,
+        part_number: part.part_number,
+      } as Partial<Part>);
     }
+    return await addPart(part);
   };
 
   const handleEditPart = (part: Part) => {

@@ -153,7 +153,7 @@ const ensureInventoryParts = async (
       throw new Error(`Failed to create inventory part "${name}": ${partError.message}`);
     }
 
-    if (createExpenses && custom.vendor_id && (item.cost || 0) > 0) {
+    if (createExpenses && (item.cost || 0) > 0) {
       const { error: expenseError } = await supabase
         .from('expenses')
         .insert({
@@ -162,7 +162,7 @@ const ensureInventoryParts = async (
           description: `Invoice ${invoiceId.substring(0, 8)}: ${name}`,
           amount: (item.cost || 0) * item.quantity,
           date: new Date().toISOString(),
-          vendor_id: custom.vendor_id,
+          vendor_id: custom.vendor_id || null,
           vendor_name: custom.vendor_name || null,
           payment_method: 'cash',
           payment_status: 'unpaid',

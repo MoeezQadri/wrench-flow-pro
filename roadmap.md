@@ -7,3 +7,10 @@
 - [x] Carry part cost snapshots into invoice items and avoid duplicate custom parts
 - [x] Show part cost, price, margin, COGS, and gross-profit reporting
 - [x] Validate build and relevant user flows- [x] Invoice payments: overpayment via change dialog (full amount as revenue), Close with discount for underpayment, status saved immediately
+
+## Reliable parts entry
+- [x] Make Add Part validation, submission, vendor loading, and error reporting reliable
+- [x] Show zero-stock parts and allow vendor-less custom parts on work orders
+- [x] Create real work-order lines through one consistent part-assignment path
+- [x] Link purchase bills to the saved part with valid UUIDs and no duplicates
+- [x] Run focused tests and verify the main parts flows

@@ -198,7 +198,7 @@ const WorkshopPartsSelector: React.FC<WorkshopPartsSelectorProps> = ({
                     <>
                       <Package className="h-12 w-12 mx-auto mb-4 opacity-50" />
                       <p>No workshop parts available.</p>
-                      <p className="text-sm mt-2">Parts with inventory quantity {"> 0"} will appear here.</p>
+                      <p className="text-sm mt-2">All saved parts appear here, including parts with 0 stock.</p>
                     </>
                   ) : (
                     <>
@@ -221,7 +221,6 @@ const WorkshopPartsSelector: React.FC<WorkshopPartsSelectorProps> = ({
                   <tbody>
                     {filteredParts.map((part, index) => {
                       const selectedQuantity = selectedParts[part.id] || 0;
-                      const maxQuantity = part.quantity;
                       
                       return (
                         <tr key={part.id} className={index % 2 === 0 ? "bg-background" : "bg-muted/50"}>
@@ -237,13 +236,13 @@ const WorkshopPartsSelector: React.FC<WorkshopPartsSelectorProps> = ({
                           </td>
                           <td className="p-3 text-sm">{part.description || 'N/A'}</td>
                           <td className="p-3 text-right">
-                            <span className={`${part.quantity <= 5 ? 'text-red-600 font-medium' : ''}`}>
+                            <span className={part.quantity <= 5 ? 'font-medium text-destructive' : ''}>
                               {part.quantity}
                             </span>
-                            {part.quantity <= 5 && (
-                              <Badge variant="destructive" className="ml-2 text-xs">
-                                Low Stock
-                              </Badge>
+                            {part.quantity === 0 ? (
+                              <Badge variant="outline" className="ml-2 text-xs">0 in stock</Badge>
+                            ) : part.quantity <= 5 && (
+                              <Badge variant="destructive" className="ml-2 text-xs">Low Stock</Badge>
                             )}
                           </td>
                           <td className="p-3 text-right font-medium">{formatCurrency(part.price)}</td>
@@ -264,7 +263,7 @@ const WorkshopPartsSelector: React.FC<WorkshopPartsSelectorProps> = ({
                                 variant="outline"
                                 size="sm"
                                 onClick={() => handlePartQuantityChange(part.id, 1)}
-                                disabled={selectedQuantity >= maxQuantity}
+                                aria-label={`Add one ${part.name}`}
                               >
                                 <Plus className="w-3 h-3" />
                               </Button>
@@ -272,6 +271,9 @@ const WorkshopPartsSelector: React.FC<WorkshopPartsSelectorProps> = ({
                             {selectedQuantity > 0 && (
                               <div className="text-center text-sm text-muted-foreground mt-1">
                                 Total: {formatCurrency(part.price * selectedQuantity)}
+                                {selectedQuantity > part.quantity && (
+                                  <div className="mt-1 text-xs">Only {part.quantity} in stock; stock will stay at 0.</div>
+                                )}
                               </div>
                             )}
                           </td>

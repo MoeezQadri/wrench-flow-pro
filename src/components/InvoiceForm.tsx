@@ -188,32 +188,20 @@ const InvoiceForm: React.FC<InvoiceFormProps> = ({ isEditing = false, invoiceDat
     loadAllData();
   }, [loadMechanics, loadTasks, loadParts, smartLoad, isLoaded]);
 
-  // Fetch parts and tasks - separate workshop parts from invoice-assigned parts
+  // Every inventory part remains selectable, including depleted parts that need
+  // to be billed before the next restock. Stock itself never becomes negative.
   useEffect(() => {
-    if (parts && parts.length > 0) {
-      // Workshop parts: parts that are available in inventory
-      // OR parts assigned to the current invoice being edited
-      const workshopParts = parts.filter(part => {
-        // If editing, include parts already assigned to this specific invoice
-        if (isEditing && part.invoice_ids && part.invoice_ids.includes(invoiceData?.id || '')) {
-          return true;
-        }
+    const allParts = parts || [];
+    setAvailableParts(allParts);
 
-        // Workshop parts: have inventory quantity (regardless of previous assignments)
-        return part.quantity > 0;
-      });
+    // Invoice-assigned parts: parts specifically tagged to this invoice (for auto-assignment)
+    const invoiceAssignedParts = allParts.filter(part =>
+      part.invoice_ids &&
+      part.invoice_ids.includes(invoiceData?.id || selectedVehicleId) &&
+      !isEditing
+    );
 
-      setAvailableParts(workshopParts);
-
-      // Invoice-assigned parts: parts specifically tagged to this invoice (for auto-assignment)
-      const invoiceAssignedParts = parts.filter(part =>
-        part.invoice_ids &&
-        part.invoice_ids.includes(invoiceData?.id || selectedVehicleId) &&
-        !isEditing
-      );
-
-      setAssignedParts(invoiceAssignedParts);
-    }
+    setAssignedParts(invoiceAssignedParts);
   }, [parts, isEditing, invoiceData, selectedVehicleId]);
 
   // Filter available tasks

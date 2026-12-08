@@ -80,7 +80,7 @@ const InvoiceItemForm: React.FC<InvoiceItemFormProps> = ({
   const [laborHoursEstimated, setLaborHoursEstimated] = useState<number>(1);
   const [laborHoursSpent, setLaborHoursSpent] = useState<number>(0);
 
-  const { mechanics, vendors } = useDataContext();
+  const { mechanics, vendors, loadVendors } = useDataContext();
   const { getCurrencySymbol, formatCurrency } = useOrganizationSettings();
 
 
@@ -95,6 +95,10 @@ const InvoiceItemForm: React.FC<InvoiceItemFormProps> = ({
       mechanicsPreview: mechanics?.slice(0, 2)
     });
   }, [availableParts, availableTasks, mechanics]);
+
+  useEffect(() => {
+    if (open && vendors.length === 0) void loadVendors();
+  }, [open]);
 
   // Reset form when dialog opens/closes
   useEffect(() => {
@@ -218,15 +222,10 @@ const InvoiceItemForm: React.FC<InvoiceItemFormProps> = ({
       return;
     }
 
-    // New parts require a vendor; existing inventory parts inherit their vendor.
-    if (type === 'part' && !selectedPartId && !selectedVendorId) {
-      alert('Please select a vendor for the part.');
-      return;
-    }
-
     const itemDescription = type === 'part' ? partName.trim() : description.trim();
 
-    const vendor = vendors.find((v: Vendor) => v.id === selectedVendorId);
+    const normalizedVendorId = selectedVendorId === 'none' ? '' : selectedVendorId;
+    const vendor = vendors.find((v: Vendor) => v.id === normalizedVendorId);
 
     const newItem: InvoiceItem = {
       id: editingItem?.id || `item-${Date.now()}`,
@@ -251,7 +250,7 @@ const InvoiceItemForm: React.FC<InvoiceItemFormProps> = ({
         manufacturer: manufacturer || undefined,
         category: type === 'other' ? 'other' : (category || undefined),
         location: location || undefined,
-        vendor_id: selectedVendorId || undefined,
+        vendor_id: normalizedVendorId || undefined,
         vendor_name: vendor?.name
       } as any;
     }
@@ -280,9 +279,8 @@ const InvoiceItemForm: React.FC<InvoiceItemFormProps> = ({
     onOpenChange(false);
   };
 
-  const handleVendorAdded = async () => {
-    // Vendor will be automatically added to the context when created
-    // We can optionally set the new vendor as selected here
+  const handleVendorAdded = (vendor: Vendor) => {
+    setSelectedVendorId(vendor.id);
   };
 
   return (
@@ -359,7 +357,7 @@ const InvoiceItemForm: React.FC<InvoiceItemFormProps> = ({
                   ...(availableParts || []).map((part: any) => ({
                     value: part.id,
                     label: part.name,
-                    sublabel: `${part.part_number ? part.part_number + " · " : ""}Sell ${formatCurrency(part.price)} · Cost ${formatCurrency(part.cost || 0)}${part.quantity != null ? ` · Stock ${part.quantity}` : ""}`,
+                    sublabel: `${part.part_number ? part.part_number + " · " : ""}Sell ${formatCurrency(part.price)} · Cost ${formatCurrency(part.cost || 0)}${part.quantity != null ? ` · ${part.quantity === 0 ? "0 in stock" : `Stock ${part.quantity}`}` : ""}`,
                     keywords: [part.part_number || ""],
                   })),
                 ]}
@@ -477,13 +475,13 @@ const InvoiceItemForm: React.FC<InvoiceItemFormProps> = ({
 
               {/* Vendor Selection with Add Button */}
               <div>
-                <Label htmlFor="vendorSelect">Vendor (Required)</Label>
+                <Label htmlFor="vendorSelect">Vendor (Optional)</Label>
                 <div className="flex gap-2">
                   <SearchPicker
                     className="flex-1"
                     value={selectedVendorId}
                     onChange={setSelectedVendorId}
-                    placeholder="Select vendor for part"
+                    placeholder="Select vendor (optional)"
                     searchPlaceholder="Search vendors…"
                     emptyText="No matching vendors."
                     options={vendors.map((v: Vendor) => ({ value: v.id, label: v.name }))}

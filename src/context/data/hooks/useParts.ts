@@ -31,10 +31,12 @@ export const useParts = () => {
 
     const addPart = async (part: Part) => {
         try {
-            // Ensure we use proper UUID generation
+            // Preserve the valid UUID chosen by the dialog so purchase bills and
+            // assignment lines reference the very same saved part.
+            const suppliedIdIsUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(part.id || '');
             const partWithId = {
                 ...part,
-                id: crypto.randomUUID(),
+                id: suppliedIdIsUuid ? part.id : crypto.randomUUID(),
                 created_at: new Date().toISOString(),
                 updated_at: new Date().toISOString()
             };
