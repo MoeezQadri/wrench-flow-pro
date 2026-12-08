@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import type { Invoice } from '@/types';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/utils/fetch-all-rows';
 import { toast } from 'sonner';
 import { createInvoiceOptimized, updateInvoiceOptimized, deleteInvoiceOptimized, CreateInvoiceData } from '@/services/optimized-invoice-service';
 import { useOrganizationAwareQuery } from '@/hooks/useOrganizationAwareQuery';
@@ -135,14 +136,10 @@ export const useInvoices = () => {
     const loadInvoices = async () => {
         try {
             console.log('Loading invoices from database...');
-            let query = supabase
-                .from('invoices')
-                .select(INVOICE_SELECT);
-            
-            // Apply organization filter
-            query = applyOrganizationFilter(query);
-            
-            const { data: invoicesData, error: invoicesError } = await query;
+            // Page through the whole list: one request stops at 1000 rows.
+            const { data: invoicesData, error: invoicesError } = await fetchAllRows(
+                () => applyOrganizationFilter(supabase.from('invoices').select(INVOICE_SELECT))
+            );
 
             if (invoicesError) {
                 console.error('Error fetching invoices:', invoicesError);

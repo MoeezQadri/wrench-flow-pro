@@ -9,6 +9,7 @@ import { DateRangePicker } from "@/components/dashboard/DateRangePicker";
 import { subDays } from 'date-fns';
 import { resolvePromiseAndSetState } from '@/utils/async-helpers';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/utils/fetch-all-rows';
 import { toast } from 'sonner';
 import { exportToCSV } from '@/utils/csv-export';
 import { useOrganizationSettings } from '@/hooks/useOrganizationSettings';
@@ -34,10 +35,10 @@ interface DatabaseExpense {
 
 // Functions to fetch data from Supabase
 const getExpenses = async (): Promise<DatabaseExpense[]> => {
-  const { data, error } = await supabase
+  const { data, error } = await fetchAllRows<DatabaseExpense>(() => supabase
     .from('expenses')
     .select('*')
-    .order('date', { ascending: false });
+    .order('date', { ascending: false }));
   
   if (error) {
     console.error('Error fetching expenses:', error);
@@ -48,7 +49,7 @@ const getExpenses = async (): Promise<DatabaseExpense[]> => {
 };
 
 const getRevenueData = async (): Promise<any[]> => {
-  const { data, error } = await supabase
+  const { data, error } = await fetchAllRows<any>(() => supabase
     .from('invoices')
     .select(`
       id, 
@@ -60,7 +61,7 @@ const getRevenueData = async (): Promise<any[]> => {
       discount_value,
       invoice_items(price, cost, quantity, type),
       payments(amount)
-    `);
+    `));
   
   if (error) {
     console.error('Error fetching revenue data:', error);

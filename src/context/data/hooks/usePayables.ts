@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Payable } from '@/types';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/utils/fetch-all-rows';
 import { useToast } from '@/hooks/use-toast';
 import { useOrganizationAwareQuery } from '@/hooks/useOrganizationAwareQuery';
 
@@ -153,12 +154,9 @@ export const usePayables = () => {
 
   const loadPayables = async (): Promise<void> => {
     try {
-      const query = supabase
-        .from('payables')
-        .select('*')
-        .order('created_at', { ascending: false });
-      
-      const { data, error } = await applyOrganizationFilter(query);
+      const { data, error } = await fetchAllRows(() => applyOrganizationFilter(
+        supabase.from('payables').select('*').order('created_at', { ascending: false })
+      ));
       
       if (error) throw error;
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Vehicle } from '@/types';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/utils/fetch-all-rows';
 import { toast } from 'sonner';
 import { useOrganizationAwareQuery } from '@/hooks/useOrganizationAwareQuery';
 
@@ -250,8 +251,9 @@ export const useVehicles = () => {
 
     const loadVehicles = async () => {
         try {
-            const query = supabase.from('vehicles').select('*');
-            const { data: vehiclesData, error: vehiclesError } = await applyOrganizationFilter(query);
+            const { data: vehiclesData, error: vehiclesError } = await fetchAllRows(
+                () => applyOrganizationFilter(supabase.from('vehicles').select('*'))
+            );
             if (vehiclesError) {
                 console.error('Error fetching vehicles:', vehiclesError);
                 toast.error('Failed to load vehicles');

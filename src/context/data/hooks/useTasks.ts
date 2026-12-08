@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import type { Task } from '@/types';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/utils/fetch-all-rows';
 import { toast } from 'sonner';
 import { useOrganizationAwareQuery } from '@/hooks/useOrganizationAwareQuery';
 import { useOrganizationFilter } from '@/hooks/useOrganizationFilter';
@@ -160,8 +161,9 @@ export const useTasks = () => {
     const loadTasks = async () => {
         try {
             console.log('Loading tasks from database...');
-            const query = supabase.from('tasks').select('*');
-            const { data: tasksData, error: tasksError } = await applyOrganizationFilter(query);
+            const { data: tasksData, error: tasksError } = await fetchAllRows(
+                () => applyOrganizationFilter(supabase.from('tasks').select('*'))
+            );
             if (tasksError) {
                 console.error('Error fetching tasks:', tasksError);
                 toast.error('Failed to load tasks');

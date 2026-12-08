@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/utils/fetch-all-rows';
 import { ConnectionMonitor, LoadingRecovery, RequestDeduplication } from '@/utils/supabase-client-config';
 import { toast } from 'sonner';
 import { useOrganizationFilter } from './useOrganizationFilter';
@@ -106,10 +107,10 @@ export const useEnhancedDataLoading = <T extends Record<string, any>>(
 
       console.log(`Loading ${tableName} data...`);
       
-      let query = supabase.from(tableName as any).select('*');
-      query = applyOrganizationFilter(query);
-      
-      const { data: fetchedData, error: fetchError } = await query;
+      // Page through the whole list: one request stops at 1000 rows.
+      const { data: fetchedData, error: fetchError } = await fetchAllRows(
+        () => applyOrganizationFilter(supabase.from(tableName as any).select('*'))
+      );
       
       if (fetchError) {
         throw fetchError;

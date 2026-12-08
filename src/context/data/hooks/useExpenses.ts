@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import type { Expense } from '@/types';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/utils/fetch-all-rows';
 import { toast } from 'sonner';
 import { useOrganizationAwareQuery } from '@/hooks/useOrganizationAwareQuery';
 import { useOrganizationFilter } from '@/hooks/useOrganizationFilter';
@@ -76,8 +77,9 @@ export const useExpenses = () => {
 
     const loadExpenses = async () => {
         try {
-            const query = supabase.from('expenses').select('*');
-            const { data: expensesData, error: expensesError } = await applyOrganizationFilter(query);
+            const { data: expensesData, error: expensesError } = await fetchAllRows(
+                () => applyOrganizationFilter(supabase.from('expenses').select('*'))
+            );
             if (expensesError) {
                 console.error('Error fetching expenses:', expensesError);
                 toast.error('Failed to load expenses');

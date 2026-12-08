@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import type { Vendor } from '@/types';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/utils/fetch-all-rows';
 import { toast } from 'sonner';
 import { useOrganizationAwareQuery } from '@/hooks/useOrganizationAwareQuery';
 
@@ -90,8 +91,9 @@ export const useVendors = () => {
         setLoading(true);
         setError(null);
         try {
-            const query = supabase.from('vendors').select('*');
-            const { data: vendorsData, error: vendorsError } = await applyOrganizationFilter(query);
+            const { data: vendorsData, error: vendorsError } = await fetchAllRows(
+                () => applyOrganizationFilter(supabase.from('vendors').select('*'))
+            );
             if (vendorsError) {
                 console.error('Error fetching vendors:', vendorsError);
                 setError('Failed to load vendors');

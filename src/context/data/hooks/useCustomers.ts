@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import type { Customer } from '@/types';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/utils/fetch-all-rows';
 import { toast } from 'sonner';
 import { useOrganizationFilter } from '@/hooks/useOrganizationFilter';
 import { useOrganizationAwareQuery } from '@/hooks/useOrganizationAwareQuery';
@@ -336,11 +337,9 @@ export const useCustomers = () => {
                 return;
             }
 
-            let query = supabase.from('customers').select('*').order('created_at', { ascending: false });
-            query = applyOrganizationFilter(query);
-
-            
-            const { data: customersData, error: customersError } = await query;
+            const { data: customersData, error: customersError } = await fetchAllRows(
+                () => applyOrganizationFilter(supabase.from('customers').select('*').order('created_at', { ascending: false }))
+            );
             
             if (customersError) {
                 console.error('Error fetching customers:', customersError);

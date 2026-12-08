@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useOrganizationAwareQuery } from '@/hooks/useOrganizationAwareQuery';
 import { paymentService, CreatePaymentData, UpdatePaymentData } from '@/services/payment-service';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/utils/fetch-all-rows';
 
 export const usePayments = () => {
     const [payments, setPayments] = useState<Payment[]>([]);
@@ -75,8 +76,9 @@ export const usePayments = () => {
 
     const loadPayments = useCallback(async (): Promise<void> => {
         try {
-            const query = supabase.from('payments').select('*');
-            const { data: paymentsData, error: paymentsError } = await applyOrganizationFilter(query);
+            const { data: paymentsData, error: paymentsError } = await fetchAllRows(
+                () => applyOrganizationFilter(supabase.from('payments').select('*'))
+            );
             if (paymentsError) {
                 console.error('Error fetching payments:', paymentsError);
                 toast.error('Failed to load payments');
