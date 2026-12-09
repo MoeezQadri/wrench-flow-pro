@@ -33,6 +33,8 @@ import { Vendor } from "@/types";
 import VendorDialog from "./VendorDialog";
 import { useDataContext } from "@/context/data/DataContext";
 import { useOrganizationSettings } from "@/hooks/useOrganizationSettings";
+import { STATUS_LABELS } from "@/utils/invoice-status";
+import { toast } from "sonner";
 
 const expenseSchema = z.object({
   date: z.date({ invalid_type_error: "Pick a date", required_error: "Pick a date" }),
@@ -62,7 +64,9 @@ interface ExpenseFormProps {
 }
 
 const ExpenseForm = ({ defaultValues, onSubmit, formId }: ExpenseFormProps) => {
-  const { vendors, invoices: invoices_ } = useDataContext();
+  const { vendors, invoices: invoices_, customers, loadInvoices, loadCustomers } = useDataContext();
+  const [loadingInvoices, setLoadingInvoices] = useState(true);
+  const [invoiceLoadFailed, setInvoiceLoadFailed] = useState(false);
   const { getCurrencySymbol } = useOrganizationSettings();
   const [isVendorDialogOpen, setIsVendorDialogOpen] = useState(false);
   // Vendors may still be loading when the form opens, so derive the list
@@ -77,8 +81,37 @@ const ExpenseForm = ({ defaultValues, onSubmit, formId }: ExpenseFormProps) => {
     if ((!vendors || vendors.length === 0) && typeof loadVendors === 'function') loadVendors();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [invoices, setInvoices] = useState<any[]>([]);
-  const [activeInvoices, setActiveInvoices] = useState<any[]>([]);
+  useEffect(() => {
+    let mounted = true;
+    const refresh = async () => {
+      try {
+        await Promise.all([loadInvoices(), loadCustomers()]);
+      } catch {
+        if (mounted) setInvoiceLoadFailed(true);
+        toast.error("Unable to refresh work orders. Close and reopen this expense to retry.");
+      } finally {
+        if (mounted) setLoadingInvoices(false);
+      }
+    };
+    void refresh();
+    return () => { mounted = false; };
+    // Refresh once per opening, not whenever context callbacks change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const activeInvoiceOptions = useMemo(() => invoices_
+    .filter(invoice => ['approved', 'work_in_progress', 'work_completed'].includes(invoice.status)
+      || invoice.id === defaultValues?.invoiceId)
+    .map(invoice => {
+      const customer = customers.find(c => c.id === invoice.customer_id);
+      const vehicle = invoice.vehicleInfo;
+      return {
+        value: invoice.id,
+        label: `#${invoice.id.slice(0, 8)} · ${customer?.name || "Unknown customer"}`,
+        sublabel: [STATUS_LABELS[invoice.status], vehicle?.license_plate, vehicle?.make, vehicle?.model].filter(Boolean).join(' · '),
+        keywords: [invoice.id, customer?.name || '', vehicle?.license_plate || '', vehicle?.make || '', vehicle?.model || ''],
+      };
+    }), [invoices_, customers, defaultValues?.invoiceId]);
 
   const form = useForm<ExpenseFormValues>({
     resolver: zodResolver(expenseSchema),
@@ -94,20 +127,6 @@ const ExpenseForm = ({ defaultValues, onSubmit, formId }: ExpenseFormProps) => {
   });
 
   const watchExpenseType = form.watch("expenseType");
-
-  useEffect(() => {
-    const loadData = async () => {
-      setInvoices(invoices_);
-      
-      // Filter for active invoices only (open, in-progress)
-      const activeInvoicesList = invoices_.filter(invoice => 
-        invoice.status === 'approved' || invoice.status === 'work_in_progress' || invoice.status === 'work_completed'
-      );
-      setActiveInvoices(activeInvoicesList);
-    };
-
-    loadData();
-  }, [invoices_]);
 
   // When expense type changes, clear invoice selection if switching to workshop
   useEffect(() => {
@@ -220,21 +239,17 @@ const ExpenseForm = ({ defaultValues, onSubmit, formId }: ExpenseFormProps) => {
             name="invoiceId"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Active Invoice *</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value}>
-                  <FormControl>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select an active invoice" />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {activeInvoices.map((invoice) => (
-                      <SelectItem key={invoice.id} value={invoice.id}>
-                        Invoice #{invoice.id.slice(0, 8)}... ({invoice.status})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <FormLabel>Work order *</FormLabel>
+                <FormControl>
+                  <SearchPicker
+                    value={field.value}
+                    onChange={field.onChange}
+                    options={activeInvoiceOptions}
+                    placeholder={loadingInvoices ? "Loading work orders…" : "Select a work order"}
+                    searchPlaceholder="Search number, customer or vehicle…"
+                    emptyText={loadingInvoices ? "Loading work orders…" : invoiceLoadFailed ? "Unable to refresh work orders." : "No matching editable work orders."}
+                  />
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}

@@ -14,3 +14,8 @@
 - [x] Create real work-order lines through one consistent part-assignment path
 - [x] Link purchase bills to the saved part with valid UUIDs and no duplicates
 - [x] Run focused tests and verify the main parts flows
+
+## Expense work-order selection
+- [x] Check saved expense counts and full-list loading
+- [x] Refresh work orders when Add Expense opens and replace the dropdown with search
+- [x] Run focused checks; signed-in screen verification unavailable because no session can be supplied
